@@ -19,7 +19,7 @@
     "tweetnacl-util": "^0.15.1",
     "uuid": "^11.1.1",
     "whatsapp-web.js": "^1.31.0",
-    "ws": "^8.21.0",
+    "ws": "^8.23.0",
     "wwebjs-aws-s3": "^1.0.2"
   },
   "devDependencies": {
@@ -27,11 +27,11 @@
     "standard": "^17.1.2"
   },
   "overrides": {
-    "ws": "^8.21.0",
+    "ws": "^8.23.0",
     "tar-fs": "^2.1.4",
     "uuid": "^11.1.1",
     "ajv": "^6.14.0",
-    "fast-xml-parser": "^5.12.0",
+    "fast-xml-parser": "^5.12.1",
     "flatted": "^3.4.2",
     "picomatch": "^2.3.2",
     "minimatch": "3.1.5",
