@@ -41,18 +41,19 @@ function openOutbound (env) {
 }
 
 // Build an inbound message as the app would send it to the client.
-function buildInbound (obj) {
+// Pass another keypair to play an attacker who names their own public key.
+function buildInbound (obj, sender = { publicKey: APP_PUBLIC, secretKey: APP_SECRET }) {
   const nonce = nacl.randomBytes(nacl.box.nonceLength)
   const ct = nacl.box(
     naclUtil.decodeUTF8(JSON.stringify(obj)),
     nonce,
     naclUtil.decodeBase64(WA_PUBLIC),
-    naclUtil.decodeBase64(APP_SECRET)
+    naclUtil.decodeBase64(sender.secretKey)
   )
   return {
     ciphertext: naclUtil.encodeBase64(ct),
     nonce: naclUtil.encodeBase64(nonce),
-    app_public_key: APP_PUBLIC
+    app_public_key: sender.publicKey
   }
 }
 
@@ -90,6 +91,25 @@ describe('decryptMessage contract', () => {
       type: 'outbound_message',
       info: { phone_number: '1555', message: 'hi' }
     })
+  })
+
+  it('rejects a command encrypted with a keypair other than the app\'s', () => {
+    const attacker = nacl.box.keyPair()
+    const forged = buildInbound({ type: 'disconnect' }, {
+      publicKey: naclUtil.encodeBase64(attacker.publicKey),
+      secretKey: naclUtil.encodeBase64(attacker.secretKey)
+    })
+    expect(decryptMessage(forged)).toBeNull()
+  })
+
+  it('ignores a different key named in an app-encrypted message', () => {
+    const attacker = nacl.box.keyPair()
+    const inbound = { ...buildInbound({ type: 'disconnect' }), app_public_key: naclUtil.encodeBase64(attacker.publicKey) }
+    expect(decryptMessage(inbound)).toEqual({ type: 'disconnect' })
+  })
+
+  it('rejects a malformed envelope without throwing', () => {
+    expect(decryptMessage({ nonce: 'not base64!', ciphertext: 'x' })).toBeNull()
   })
 })
 

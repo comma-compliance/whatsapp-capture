@@ -52,14 +52,20 @@ export const encryptMessage = (message) =>  {
   };
 }
 
+// Only the configured app key may send commands; the key named in the message is ignored.
+// Returns null when the message was not encrypted by the app.
 export const decryptMessage = (message) =>  {
-  const ciphertext = nacl.util.decodeBase64(message["ciphertext"]);
-  const nonce = nacl.util.decodeBase64(message["nonce"]);
-  const senderPublicKey = nacl.util.decodeBase64(message["app_public_key"]);
-  const receiverPrivateKey = nacl.util.decodeBase64(WHATSAPP_PRIVATE_KEY);
+  try {
+    const ciphertext = nacl.util.decodeBase64(message["ciphertext"]);
+    const nonce = nacl.util.decodeBase64(message["nonce"]);
+    const appPublicKey = nacl.util.decodeBase64(APP_PUBLIC_KEY);
+    const receiverPrivateKey = nacl.util.decodeBase64(WHATSAPP_PRIVATE_KEY);
 
-  const decrypted = nacl.box.open(ciphertext, nonce, senderPublicKey, receiverPrivateKey);
+    const decrypted = nacl.box.open(ciphertext, nonce, appPublicKey, receiverPrivateKey);
+    if (!decrypted) return null;
 
-  const payload = nacl.util.encodeUTF8(decrypted);
-  return JSON.parse(payload)
+    return JSON.parse(nacl.util.encodeUTF8(decrypted))
+  } catch {
+    return null
+  }
 }

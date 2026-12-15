@@ -23,7 +23,13 @@ export function setupChannel () {
   channel.on('connect', (msg) => console.log(`Connected to anycable ${JSON.stringify(msg)}`))
 
   channel.on('message', async (msg) => {
-    msg = msg.nonce ? decryptMessage(msg) : msg;
+    if (msg.nonce) {
+      msg = decryptMessage(msg)
+      if (!msg) {
+        console.log('Ignored a message that was not encrypted by the app')
+        return
+      }
+    }
     console.log('MESSAGE RECEIVED:', "****")
     const data = typeof msg === 'string' ? JSON.parse(msg) : msg
 
