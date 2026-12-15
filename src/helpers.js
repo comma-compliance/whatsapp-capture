@@ -69,3 +69,16 @@ export const decryptMessage = (message) =>  {
     return null
   }
 }
+
+// The app still sends these without encryption; every other command must be encrypted.
+export const PLAINTEXT_COMMANDS = new Set(['disconnect', 'verification_message_received', 'wrong_account_scanned'])
+
+// Returns the command to run, or null when it did not come from the app.
+export const readCommand = (msg) => {
+  if (msg && msg.nonce) return decryptMessage(msg)
+  let data = msg
+  if (typeof msg === 'string') {
+    try { data = JSON.parse(msg) } catch { return null }
+  }
+  return data && PLAINTEXT_COMMANDS.has(data.type) ? data : null
+}

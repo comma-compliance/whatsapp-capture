@@ -24,7 +24,7 @@ const WA_PUBLIC = 'uFtfUtIVrg6Hvcm6fmLmhIr5MYTqmRJsPbxY/VXDwkI='
 const fetchMock = jest.fn(() => Promise.resolve({ text: () => Promise.resolve('ok') }))
 jest.unstable_mockModule('node-fetch', () => ({ __esModule: true, default: fetchMock }))
 
-const { encryptMessage, decryptMessage, sendWebhook, sendContactsWebhook, uuidv4 } =
+const { encryptMessage, decryptMessage, readCommand, sendWebhook, sendContactsWebhook, uuidv4 } =
   await import('../src/helpers.js')
 
 const b64 = /^[A-Za-z0-9+/]+={0,2}$/
@@ -110,6 +110,40 @@ describe('decryptMessage contract', () => {
 
   it('rejects a malformed envelope without throwing', () => {
     expect(decryptMessage({ nonce: 'not base64!', ciphertext: 'x' })).toBeNull()
+  })
+})
+
+describe('readCommand contract', () => {
+  it('runs an encrypted app command', () => {
+    const inbound = buildInbound({ type: 'outbound_message', info: { phone_number: '1555', message: 'hi' } })
+    expect(readCommand(inbound)).toEqual({ type: 'outbound_message', info: { phone_number: '1555', message: 'hi' } })
+  })
+
+  it('rejects a plaintext outbound_message', () => {
+    expect(readCommand({ type: 'outbound_message', info: { phone_number: '1555', message: 'hi' } })).toBeNull()
+    expect(readCommand(JSON.stringify({ type: 'outbound_message' }))).toBeNull()
+  })
+
+  it('rejects a plaintext request_qr_code and unknown commands', () => {
+    expect(readCommand({ type: 'request_qr_code' })).toBeNull()
+    expect(readCommand({ type: 'channel_diconnect' })).toBeNull()
+  })
+
+  it('still accepts the commands the app sends without encryption', () => {
+    for (const type of ['disconnect', 'verification_message_received', 'wrong_account_scanned']) {
+      expect(readCommand({ type, data_action: type })).toEqual({ type, data_action: type })
+    }
+  })
+
+  it('rejects a forged encrypted command and ignores page-only messages', () => {
+    const attacker = nacl.box.keyPair()
+    const forged = buildInbound({ type: 'outbound_message' }, {
+      publicKey: naclUtil.encodeBase64(attacker.publicKey),
+      secretKey: naclUtil.encodeBase64(attacker.secretKey)
+    })
+    expect(readCommand(forged)).toBeNull()
+    expect(readCommand({ qr_code: 'ABC' })).toBeNull()
+    expect(readCommand('not json')).toBeNull()
   })
 })
 

@@ -5,7 +5,7 @@ import WebSocket from 'ws'
 import { WEBSOCKET_URL, JOB_ID } from './config.js'
 import { latestQRCode } from './state.js'
 import { stopWhatsAppClient, sendMessage, wrongAccountScanned, fetchContacts } from './whatsappClient.js'
-import { encryptMessage, decryptMessage } from './helpers.js'
+import { encryptMessage, readCommand } from './helpers.js'
 
 export const consumer = createCable(WEBSOCKET_URL, {
   websocketImplementation: WebSocket
@@ -23,15 +23,12 @@ export function setupChannel () {
   channel.on('connect', (msg) => console.log(`Connected to anycable ${JSON.stringify(msg)}`))
 
   channel.on('message', async (msg) => {
-    if (msg.nonce) {
-      msg = decryptMessage(msg)
-      if (!msg) {
-        console.log('Ignored a message that was not encrypted by the app')
-        return
-      }
+    const data = readCommand(msg)
+    if (!data) {
+      if (msg && msg.nonce) console.log('Ignored a message that was not encrypted by the app')
+      return
     }
     console.log('MESSAGE RECEIVED:', "****")
-    const data = typeof msg === 'string' ? JSON.parse(msg) : msg
 
     if (data.type === 'disconnect') {
       console.log('Disconnect message received. Shutting down WhatsApp client.')
