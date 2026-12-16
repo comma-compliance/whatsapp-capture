@@ -125,7 +125,8 @@ SENTRY_DSN=your-sentry-dsn
 # Server Configuration
 PORT=3000
 
-WA_SYSTEM_IDENTIFIERS=worker1,worker2,worker3
+# Optional: comma-separated sender IDs of system workers
+SYSTEM_IDENTIFIERS=worker1,worker2,worker3
 ```
 
 ## Architecture Diagram
@@ -188,11 +189,9 @@ This capture tool operates as a secure bridge between WhatsApp Web and your ente
 
 ---
 
-## Security & Bug Bounty
+## Security
 
-For vulnerability disclosure, secure development practices, see our [Security Policy](./SECURITY.md).  
-
-**Bug Bounty Program**: Coming soon, report vulnerabilities responsibly and earn rewards. The minimum bounty is $25 for valid submissions.
+Report security issues privately to security@commacompliance.com. See our [Security Policy](./SECURITY.md) for what to send and what we do not treat as a security report.
 
 
 ---
