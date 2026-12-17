@@ -11,7 +11,17 @@ export const AWS_S3_BUCKET_NAME = process.env.AWS_S3_BUCKET_NAME
 export const AWS_S3_REGION = process.env.AWS_S3_REGION
 export const AWS_S3_PREFIX = process.env.AWS_S3_PREFIX
 
-export const SYSTEM_IDENTIFIERS = process.env.SYSTEM_IDENTIFIERS?.split(",")
+// Comma-separated sender identifiers for system workers. Unset means none;
+// blank entries are dropped so they never match every sender.
+export const parseIdentifiers = (value) =>
+  (value || '').split(',').map(identifier => identifier.trim()).filter(Boolean)
+
+// SYSTEM_IDENTIFIERS is the name the app sets; WA_SYSTEM_IDENTIFIERS is the
+// name older README examples used.
+export const systemIdentifiersFrom = (env) =>
+  parseIdentifiers(env.SYSTEM_IDENTIFIERS ?? env.WA_SYSTEM_IDENTIFIERS)
+
+export const SYSTEM_IDENTIFIERS = systemIdentifiersFrom(process.env)
 export const CONTACTS_BATCH_SIZE = parseInt(process.env.CONTACTS_BATCH_SIZE, 10) || 50
 export const CONTACTS_DELAY = parseInt(process.env.CONTACTS_DELAY, 10) || 3000
 

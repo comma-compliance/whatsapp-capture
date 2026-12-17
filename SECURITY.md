@@ -1,50 +1,31 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+Report security issues privately to **security@commacompliance.com**. Do not open a public issue. Do not email support@ or individual staff; reports sent there are not reviewed.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0   | ✅ |
+Before you report, read our [security policy](https://commacompliance.com/security-data-protection#contact-and-security-reporting). It covers scope, testing rules, payment and replies.
 
-## Reporting a Vulnerability
+## What to send
 
-We take security seriously. If you discover a security vulnerability:
+- Test the latest release of this repository.
+- Include a reproduction you ran yourself against that release. Results from a model, a scenario harness or a reading of the code alone are not accepted.
+- Never include real message contents, phone numbers, contacts, tokens or keys. Use synthetic data, or describe the kind of data instead.
 
-1. **DO NOT** create public GitHub issues for security vulnerabilities.
-2. Email us at **security@commacompliance.com**.
-3. Include detailed reproduction steps.
-4. Allow up to **48 hours** for an initial response.
+## Bounties
 
-## Security Features
+We want security reports on this repository, but reports on our open-source repositories are not paid. Bounties cover our hosted app only.
 
-- **Cryptographic Verification**: All commits are **GPG-signed** and verified.
-- **Dependency Scanning**: Automated vulnerability detection in CI/CD.
-- **Container Security**: 
-  - Runs as **non-root users**.
-  - Uses **distroless images** to minimize attack surface.
-- **Encryption**:
-  - Symmetric: `XChaCha20`
-  - Asymmetric key exchange: `Curve25519`
-  - Signatures: `Ed25519`
-- **Network Security**:
-  - TLS 1.3 support
-  - Certificate pinning
-- **Access Controls**:
-  - Multi-Factor Authentication (MFA) readiness
-- **Audit Logging**: Complete logging for compliance and threat detection.
+## Not security reports
 
-## Compliance Certifications
+Open an issue or a pull request on this repository instead for:
 
-- **FIPS 140-2**: On roadmap (target Q1 2026)
-- **Common Criteria**: Evaluation in progress
-- **ISO 27001**: Framework alignment documented
+- Bugs that lose, duplicate or mislabel messages but expose nothing to anyone.
+- Places where the README and the code disagree.
+- Problems that only happen when a self-hoster skips a setup step the README documents, such as unset environment variables, published ports or missing keys.
 
-## Security Best Practices
+## Replies
 
-We strongly recommend the following:
+We reply only to accepted reports. If you have not heard from us within 14 days, we did not accept the report.
 
-- Rotate cryptographic keys regularly.
-- Use secure secret management systems (e.g., HashiCorp Vault, AWS Secrets Manager).
-- Monitor application and infrastructure logs for suspicious activity.
-- Keep all dependencies and images up to date.
-- Deploy in isolated and hardened network environments.
+## Supported versions
+
+Only the latest release receives security fixes.
