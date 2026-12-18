@@ -22,6 +22,21 @@ export const systemIdentifiersFrom = (env) =>
   parseIdentifiers(env.SYSTEM_IDENTIFIERS ?? env.WA_SYSTEM_IDENTIFIERS)
 
 export const SYSTEM_IDENTIFIERS = systemIdentifiersFrom(process.env)
+
+// Exact match, never a substring: "1" must not flag every number containing 1.
+// A sender is "<number>@c.us"; an entry may be that whole id, or the number
+// with or without a leading "+".
+export const isSystemIdentifier = (from, identifiers = SYSTEM_IDENTIFIERS) => {
+  if (!from) return false
+  const number = String(from).split('@')[0]
+  return identifiers.some(identifier => identifier === from || identifier.replace(/^\+/, '') === number)
+}
+
+export const warnIfNoSystemIdentifiers = (identifiers = SYSTEM_IDENTIFIERS, warn = console.warn) => {
+  if (identifiers.length === 0) {
+    warn('SYSTEM_IDENTIFIERS is not set: no sender will be marked as a system worker.')
+  }
+}
 export const CONTACTS_BATCH_SIZE = parseInt(process.env.CONTACTS_BATCH_SIZE, 10) || 50
 export const CONTACTS_DELAY = parseInt(process.env.CONTACTS_DELAY, 10) || 3000
 
