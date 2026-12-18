@@ -3,6 +3,7 @@
 import './sentry.js'
 import { initializeWhatsAppClient } from './whatsappClient.js'
 import { channel } from './anycable.js'
+import { warnIfNoSystemIdentifiers } from './config.js'
 export const state = { reauth: false };
 
 export function runWhatsappClient () {
@@ -35,4 +36,5 @@ export function runWhatsappClient () {
   })
 }
 
+warnIfNoSystemIdentifiers()
 runWhatsappClient()

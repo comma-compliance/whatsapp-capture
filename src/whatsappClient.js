@@ -7,7 +7,7 @@ import { channel } from './anycable.js'
 import { setLatestQRCode, latestQRCode } from './state.js'
 import { sendWebhook, sendContactsWebhook, encryptMessage } from './helpers.js'
 import { runWhatsappClient, state } from './index.js'
-import { SYSTEM_IDENTIFIERS, JOB_ID, CONTACTS_BATCH_SIZE, CONTACTS_DELAY } from './config.js'
+import { isSystemIdentifier, JOB_ID, CONTACTS_BATCH_SIZE, CONTACTS_DELAY } from './config.js'
 require('log-timestamp')
 
 let clientInstance = null
@@ -101,7 +101,7 @@ export function initializeWhatsAppClient () {
     // Send the message to the webhook URL
     const data = {
       data: {
-        system_worker_identifier: SYSTEM_IDENTIFIERS.some(identifier => message.from?.includes(identifier)),
+        system_worker_identifier: isSystemIdentifier(message.from),
         key: message.from,
         message: {
             ...message,
