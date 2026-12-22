@@ -8,6 +8,7 @@ import { setLatestQRCode, latestQRCode } from './state.js'
 import { sendWebhook, sendContactsWebhook, encryptMessage } from './helpers.js'
 import { runWhatsappClient, state } from './index.js'
 import { isSystemIdentifier, JOB_ID, CONTACTS_BATCH_SIZE, CONTACTS_DELAY } from './config.js'
+import { isCapturableMedia, captureMedia } from './media.js'
 require('log-timestamp')
 
 let clientInstance = null
@@ -88,10 +89,8 @@ export function initializeWhatsAppClient () {
       message.reciever_phone = reciever_contact.number
       message.isGroup = false
     }
-    if (message.hasMedia && message.type == 'image') {
-
-      const media = await message.downloadMedia();
-      mediaData = `data:${media.mimetype};base64,${media.data}`;
+    if (isCapturableMedia(message)) {
+      mediaData = await captureMedia(message)
     } else if (!message.body) {
       return; // Return if no media and body is empty
     }
