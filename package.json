@@ -38,7 +38,7 @@
     "picomatch": "^2.3.2",
     "minimatch": "3.1.5",
     "brace-expansion": "1.1.21",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "@babel/core": "^7.29.6",
     "@opentelemetry/instrumentation-knex": "^0.65.0",
     "@opentelemetry/instrumentation-mongoose": "^0.67.0",
