@@ -93,6 +93,13 @@ docker build -t whatsapp-client .
 docker run --env-file .env whatsapp-client
 ```
 
+The Compose files read `WEBSOCKET_URL` from your environment or from `.env`:
+
+```bash
+export WEBSOCKET_URL='ws://your-app:3000/cable?token=your-token'
+docker compose up --build
+```
+
 ---
 
 ### Configurations
