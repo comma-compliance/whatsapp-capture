@@ -1,10 +1,12 @@
 # largely borrowed from https://github.com/pedroslopez/whatsapp-web.js/issues/2542
-FROM zenika/alpine-chrome:with-puppeteer AS base
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS node_runtime
+FROM zenika/alpine-chrome:with-puppeteer@sha256:ee10e24217aa27443e6b58da628f3b09ea9b814459915b8b62fe15a555f9692a AS base
 
 # Set the working directory inside the container
 WORKDIR /usr/src/app
 
 USER root 
+COPY --from=node_runtime /usr/local/bin/node /usr/bin/node
 RUN mkdir -p /data /data/session
 
 USER chrome
