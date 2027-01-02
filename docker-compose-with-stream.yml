@@ -6,7 +6,7 @@ services:
     environment:
       - NODE_ENV=development
       - KAFKA_URL=stream:9092
-      - WEBSOCKET_URL=ws://tcc-rails-app-1:3000/cable?token=this_should_never_be_in_prod
+      - "WEBSOCKET_URL=${WEBSOCKET_URL:?set WEBSOCKET_URL, see Configurations in README.md}"
     volumes:
       - ./session.json:/usr/src/app/session.json
     depends_on:
